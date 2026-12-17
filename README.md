@@ -1,66 +1,82 @@
-# [Discord Phoenix Patcher](https://discord-phoenix-patcher.vendicated.workers.dev/)
+# Discord Phoenix Patcher
 
-A tool to get a working Discord Phoenix build for both desktop and Android platforms.
+A tool to get a working Discord Phoenix build for desktop and Android.
 
-It downloads Phoenix from Discord's server, then applies a patch to remove the account access gate. The Phoenix build is otherwise identical to the official Discord release, apart from a small compatibility provider that restores Android rich presence (Discord's RPC service still reads a cache the Phoenix client no longer fills on fresh installs).
+It downloads Phoenix from Discord's servers and patches out the account access gate. The build is otherwise identical to Discord's release, apart from a small provider that restores Android rich presence.
+
+Based on [Vendicated/DiscordPhoenixPatcher](https://github.com/Vendicated/DiscordPhoenixPatcher) and [thororen1234/DiscordPhoenixPatcher](https://github.com/thororen1234/DiscordPhoenixPatcher), with fixes for Experiments on newer Phoenix builds.
+
+## Setup
+
+1. Install [Node.js](https://nodejs.org/en/download) 24 or newer and [pnpm](https://pnpm.io/installation).
+2. Clone the repo and install dependencies:
+
+```sh
+git clone https://github.com/krmahi/DiscordPhoenixPatcher.git
+cd DiscordPhoenixPatcher
+pnpm install
+```
 
 ## Website
-
-You can use the live instance at https://discord-phoenix-patcher.vendicated.workers.dev/
-
-Or run it yourself with
 
 ```sh
 pnpm dev
 ```
 
-## Run the patcher locally
+Then open http://localhost:4321. On start it fetches the latest builds from [versions.thororen.com](https://versions.thororen.com/index), so new releases show up without updating the repo. If that site is unreachable, it uses the saved list. Restart `pnpm dev` to pick up builds released since it started.
 
-1. Install [Node.js](https://nodejs.org/en/download) 24 or newer.
-2. Download the [source code](https://github.com/Vendicated/DiscordPhoenixPatcher/archive/refs/heads/main.zip) and extract it.
-3. Open a terminal in the extracted folder.
+## Command line
 
-### Building for Desktop
+The scripts use the saved build list. Refresh it first to get the newest builds:
 
-Run the following command. Once done, it will print the folder containing the built app. Move this to a place you can remember, but keep all files together! Open the app by running the appropriate executable for your platform.
+```sh
+pnpm update-releases
+```
+
+### Desktop
 
 ```sh
 node scripts/patchDesktop.ts
 ```
 
-Use `--channel stable|ptb|canary|development` to choose the Phoenix branch. The default is `canary`.
-Use `--version VERSION` to select an exact hardcoded desktop build.
+It prints the folder containing the built app. Keep all files in it together.
 
-The desktop patcher enables Experiments in Settings by default. Uncheck the option on the website or pass `--no-experiments` in the CLI to skip it. If the Experiments patch fails, the build continues and shows a warning.
+- `--channel stable|ptb|canary|development` chooses the branch. The default is `canary`.
+- `--version VERSION` picks an exact build.
+- `--platform linux|osx|win` and `--architecture x64|arm64` build for another computer.
+- `--no-experiments` skips enabling Experiments in Settings. It is on by default; if that patch fails, the build continues with a warning.
 
-| Platform | Executable inside the output directory |
-| -------- | -------------------------------------- |
-| Linux    | `DiscordDevelopment`                   |
-| macOS    | `Discord Development.app`              |
-| Windows  | `DiscordDevelopment.exe`               |
+| Channel     | Windows                  | macOS                     | Linux                    |
+| ----------- | ------------------------ | ------------------------- | ------------------------ |
+| Stable      | `Discord.exe`            | `Discord.app`             | `bin/Discord`            |
+| PTB         | `DiscordPTB.exe`         | `DiscordPTB.app`          | `bin/DiscordPTB`         |
+| Canary      | `DiscordCanary.exe`      | `DiscordCanary.app`       | `bin/DiscordCanary`      |
+| Development | `DiscordDevelopment.exe` | `Discord Development.app` | `bin/DiscordDevelopment` |
 
-To patch an already downloaded `full.distro` instead of downloading it again (works offline):
+Some builds use `Discord Phoenix.app` on macOS or `bin/discord-phoenix` on Linux instead.
+
+To patch an already downloaded `full.distro` (works offline):
 
 ```sh
 node scripts/patchDesktop.ts --input full.distro --sha256 sha256-... --output discord-phoenix
 ```
 
-### Enabling Experiments
+### Experiments only
 
-You can also just enable experiments without patching the gate. This is useful if you already have Phoenix access and just want to enable Experiments.
+If you already have Phoenix access, you can enable Experiments without patching the gate:
 
 ```sh
 node scripts/patchExperimentSettings.ts ./DiscordPhoenix.AppImage ./output
 ```
 
-### Building for Android
+It accepts x64 and ARM64 Phoenix executables for Windows, macOS and Linux, or a Linux AppImage (needs squashfs-tools).
 
-Run the following command. Adjust the architecture, density, package name, and output file as needed.
+### Android
 
 ```sh
 node scripts/patchAndroid.ts --architecture arm64_v8a --density xxhdpi --language en --package com.discord.phoenix --output phoenix.apk
 ```
 
-Use `--channel alpha|beta|stable` to choose the Android release. The default is `alpha`.
-Use `--version CODE` to choose an exact version code from the website's Android version selector.
-The Android selector includes only builds with a base APK of at least 200 MiB, which are the Phoenix builds.
+- `--channel alpha|beta|stable` chooses the release. The default is `alpha`.
+- `--version CODE` picks an exact version code.
+- Only builds with a base APK of at least 200 MiB are listed, since those are the Phoenix builds.
