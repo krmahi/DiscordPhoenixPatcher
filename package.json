@@ -4,7 +4,7 @@
     "packageManager": "pnpm@12.18.0",
     "type": "module",
     "scripts": {
-        "dev": "astro dev",
+        "dev": "(node scripts/updateReleases.mjs || echo Could not refresh builds from versions.thororen.com, using saved list) && astro dev",
         "build": "pnpm generate-types && astro build",
         "preview": "wrangler dev",
         "patch-desktop": "node scripts/patchDesktop.ts",
