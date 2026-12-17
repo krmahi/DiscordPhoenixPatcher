@@ -148,3 +148,4 @@ async function updateDesktopBuilds(index) {
 const index = await fetchJson(versionsUrl, "Discord versions");
 await updateAndroidBuilds(index);
 await updateDesktopBuilds(index);
+console.log(`Builds updated from ${versionsUrl}`);
