@@ -61,6 +61,14 @@ To patch an already downloaded `full.distro` (works offline):
 node scripts/patchDesktop.ts --input full.distro --sha256 sha256-... --output discord-phoenix
 ```
 
+To patch an executable you already extracted from a `full.distro` (access gate and Experiments):
+
+```sh
+node scripts/patchExecutable.ts --input DiscordDevelopment.exe --output DiscordDevelopment.exe
+```
+
+Use the same path for both to patch in place, `--force` to overwrite a different existing file, and `--no-experiments` to skip Experiments.
+
 ### Experiments only
 
 If you already have Phoenix access, you can enable Experiments without patching the gate:
