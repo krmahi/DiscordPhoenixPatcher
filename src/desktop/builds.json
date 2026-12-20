@@ -2317,7 +2317,7 @@
     "platform": "linux",
     "arch": "x64",
     "version": "2.0.101989",
-    "url": "https://stable.dl2.discordapp.net/distro/phoenix/stable/linux/x64/2.0.101989/full.distro",
+    "url": "https://dl.discordapp.net/distro/phoenix/stable/linux/x64/2.0.101989/full.distro",
     "sha256": "8db3777b002af772e2d6240ce61cb8360a52ab2f3bd8ba2e8caeed51e3862a6e",
     "size": 336413424,
     "latest": true
