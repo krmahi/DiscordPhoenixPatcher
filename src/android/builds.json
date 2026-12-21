@@ -301,5 +301,68 @@
     "versionCode": 360204,
     "releasedAt": "2026-12-16",
     "sizeMb": 242.8
+  },
+  {
+    "version": "360.5",
+    "channel": "alpha",
+    "versionCode": 360205,
+    "releasedAt": "2026-12-17",
+    "sizeMb": 243.2
+  },
+  {
+    "version": "359.19",
+    "channel": "beta",
+    "versionCode": 359119,
+    "releasedAt": "2026-12-16",
+    "sizeMb": 243.2
+  },
+  {
+    "version": "360.7",
+    "channel": "alpha",
+    "versionCode": 360207,
+    "releasedAt": "2026-12-18",
+    "sizeMb": 243.5
+  },
+  {
+    "version": "359.20",
+    "channel": "stable",
+    "versionCode": 359020,
+    "releasedAt": "2026-12-16",
+    "sizeMb": 243.2
+  },
+  {
+    "version": "360.8",
+    "channel": "alpha",
+    "versionCode": 360208,
+    "releasedAt": "2026-12-18",
+    "sizeMb": 243.6
+  },
+  {
+    "version": "359.21",
+    "channel": "beta",
+    "versionCode": 359121,
+    "releasedAt": "2026-12-18",
+    "sizeMb": 243.2
+  },
+  {
+    "version": "359.23",
+    "channel": "beta",
+    "versionCode": 359123,
+    "releasedAt": "2026-12-19",
+    "sizeMb": 243.2
+  },
+  {
+    "version": "360.9",
+    "channel": "alpha",
+    "versionCode": 360209,
+    "releasedAt": "2026-12-20",
+    "sizeMb": 244.2
+  },
+  {
+    "version": "360.10",
+    "channel": "alpha",
+    "versionCode": 360210,
+    "releasedAt": "2026-12-20",
+    "sizeMb": 244.3
   }
 ]
