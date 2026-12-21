@@ -67,7 +67,13 @@ To patch an executable you already extracted from a `full.distro` (access gate a
 node scripts/patchExecutable.ts --input DiscordDevelopment.exe --output DiscordDevelopment.exe
 ```
 
-Use the same path for both to patch in place, `--force` to overwrite a different existing file, and `--no-experiments` to skip Experiments.
+Use the same path for both to patch in place, `--force` to overwrite a different existing file, and `--no-experiments` to skip Experiments, `--no-krisp` to skip the noise suppression fix.
+
+Newer builds check Krisp's signature in the media library instead of the executable. If noise suppression still does not start, patch that file too (Linux needs nothing):
+
+```sh
+node scripts/patchExecutable.ts --input discord_media_core.dll --output discord_media_core.dll
+```
 
 ### Experiments only
 

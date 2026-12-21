@@ -4,6 +4,7 @@ import { parseArgs } from "node:util";
 
 import { patchExperimentSettings } from "../src/desktop/experiments/settings.ts";
 import { patchPhoenixHost } from "../src/native/host.ts";
+import { isMediaCore, patchKrispHost, patchKrispMediaCore } from "../src/native/krisp.ts";
 import { checkOutput, publishFile } from "./lib/output.ts";
 
 function patchHost(bytes: Buffer<ArrayBuffer>) {
@@ -26,12 +27,16 @@ async function main() {
             output: { type: "string" },
             force: { type: "boolean", short: "f", default: false },
             "no-experiments": { type: "boolean" },
+            "no-krisp": { type: "boolean" },
             help: { type: "boolean", short: "h" }
         }
     });
     if (values.help) {
-        console.log("Usage: node scripts/patchExecutable.ts --input FILE --output FILE [--force|-f] [--no-experiments]");
+        console.log(
+            "Usage: node scripts/patchExecutable.ts --input FILE --output FILE [--force|-f] [--no-experiments] [--no-krisp]"
+        );
         console.log("Patches an extracted Phoenix executable (Windows, macOS or Linux, x64 or ARM64).");
+        console.log("Also accepts discord_media_core.dll / libdiscord_media_core.dylib to fix noise suppression.");
         console.log("Output may be the same path as input to patch in place.");
         return;
     }
@@ -46,8 +51,17 @@ async function main() {
     const mode = (await stat(source)).mode & 0o777;
     const bytes = await readFile(source);
 
-    patchHost(bytes);
-    if (!values["no-experiments"]) {
+    if (isMediaCore(source)) {
+        patchKrispMediaCore(bytes);
+    } else {
+        patchHost(bytes);
+        if (!values["no-krisp"] && !patchKrispHost(bytes)) {
+            console.warn(
+                "No Krisp check in this executable. To fix noise suppression, also patch discord_media_core.dll (Windows) or libdiscord_media_core.dylib (macOS)."
+            );
+        }
+    }
+    if (!values["no-experiments"] && !isMediaCore(source)) {
         try {
             patchExperimentSettings(bytes);
         } catch (error) {
