@@ -69,11 +69,13 @@ node scripts/patchExecutable.ts --input DiscordDevelopment.exe --output DiscordD
 
 Use the same path for both to patch in place, `--force` to overwrite a different existing file, and `--no-experiments` to skip Experiments, `--no-krisp` to skip the noise suppression fix.
 
-Newer builds check Krisp's signature in the media library instead of the executable. If noise suppression still does not start, patch that file too (Linux needs nothing):
+Newer builds check Krisp's signature in the media library (`discord_media_core.dll`, `libdiscord_media_core.dylib`) instead of the executable. Pass the install folder to patch the executable and the media library in one step:
 
 ```sh
-node scripts/patchExecutable.ts --input discord_media_core.dll --output discord_media_core.dll
+node scripts/patchExecutable.ts --input "%LOCALAPPDATA%\Discord\phoenix-2.0.101989" --output "%LOCALAPPDATA%\Discord\phoenix-2.0.101989"
 ```
+
+A different output folder gets only the patched files, at the same relative paths. Single files still work, including the media library on its own.
 
 ### Experiments only
 

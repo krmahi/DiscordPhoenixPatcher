@@ -5,7 +5,7 @@ import { compressFile, type Entry, pack, storeFile } from "../shared/zip.ts";
 import type { architectures, channels, platforms } from "./download.ts";
 import { patchExperimentSettings } from "./experiments/settings.ts";
 
-const executables = {
+export const executables = {
     stable: {
         linux: ["bin/Discord", "bin/discord-phoenix"],
         osx: ["Discord.app/Contents/MacOS/Discord", "Discord Phoenix.app/Contents/MacOS/Discord"],

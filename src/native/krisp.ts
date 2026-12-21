@@ -46,6 +46,11 @@ function findHostChecks(bytes: Bytes) {
     return hostChecks.flatMap(pattern => find(bytes, pattern));
 }
 
+// The same sites after patching (`xor` instead of `test`), so re-runs are no-ops.
+function isHostPatched(bytes: Bytes) {
+    return hostChecks.some(pattern => find(bytes, pattern.replace("| 85", "| 31")).length > 0);
+}
+
 /**
  * Older builds run the check in the executable. Returns false when the
  * executable has no check, which means it moved into the media core library.
@@ -58,7 +63,7 @@ export function patchKrispHost(bytes: Bytes) {
     if (matches.length) {
         bytes[matches[0]] = 0x31;
     }
-    return matches.length === 1;
+    return matches.length === 1 || isHostPatched(bytes);
 }
 
 // macOS media core: both slices call SecStaticCodeCheckValidity, then a zero
@@ -74,6 +79,9 @@ const armMediaCoreCheck = "08 40 40 11 1F D9 17 31";
 export function patchKrispMediaCore(bytes: Bytes) {
     if (bytes[0] === 0x4d && bytes[1] === 0x5a) {
         const matches = findHostChecks(bytes);
+        if (!matches.length && isHostPatched(bytes)) {
+            return;
+        }
         if (matches.length !== 1) {
             throw new Error(
                 matches.length
@@ -96,6 +104,9 @@ export function patchKrispMediaCore(bytes: Bytes) {
     }
     for (const match of arm) {
         const call = match - 4;
+        if (call >= 0 && words.getUint32(call, true) === 0x52800000) {
+            continue;
+        }
         if (call < 0 || (words.getUint32(call, true) & 0xfc000000) >>> 0 !== 0x94000000) {
             throw new Error("The Krisp media patch found an unexpected ARM64 call site.");
         }
@@ -104,6 +115,9 @@ export function patchKrispMediaCore(bytes: Bytes) {
     }
     for (const match of x64) {
         const call = match - 5;
+        if (call >= 0 && [0x31, 0xc0, 0x90, 0x90, 0x90].every((byte, offset) => bytes[call + offset] === byte)) {
+            continue;
+        }
         if (call < 0 || bytes[call] !== 0xe8) {
             throw new Error("The Krisp media patch found an unexpected x64 call site.");
         }
